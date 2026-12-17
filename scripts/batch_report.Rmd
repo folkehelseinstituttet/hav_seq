@@ -2469,11 +2469,31 @@ if (nrow(db_seqs_for_variant) > 0) {
 
       } # end for each png_file (outbreak trees)
     } else {
-      cat("*Cluster tree images were not generated. Run:*\n\n")
-      cat("```bash\n")
-      cat(sprintf("Rscript scripts/build_outbreak_trees.R '%s' '%s' '%s'\n",
-                  params$out_base, params$dataset_date, params$dataset_dir))
-      cat("```\n\n")
+      # Check if log file exists and contains skip information
+      # Log file is in params$out_base, not in cluster_trees subdirectory
+      log_file <- file.path(params$out_base, ".cluster_trees.log")
+      has_skip_message <- FALSE
+      
+      if (file.exists(log_file)) {
+        log_content <- tryCatch({
+          readLines(log_file, warn = FALSE)
+        }, error = function(e) {
+          character(0)
+        })
+        has_skip_message <- any(grepl("SKIP:|only.*sequence", log_content, ignore.case = TRUE))
+      }
+      
+      if (has_skip_message) {
+        cat("*No cluster trees generated: variant groups have fewer than 3 sequences.*\n\n")
+        cat("Cluster phylogenetic trees require at least 3 sequences for meaningful phylogenetic inference.\n\n")
+        cat("Per-sequence trees are available in the per-sequence analysis section above.\n\n")
+      } else {
+        cat("*Cluster tree images were not generated. Run:*\n\n")
+        cat("```bash\n")
+        cat(sprintf("Rscript scripts/build_outbreak_trees.R '%s' '%s' '%s'\n",
+                    params$out_base, params$dataset_date, params$dataset_dir))
+        cat("```\n\n")
+      }
     }
   } else {
     cat("*Cluster tree images not found. Run the cluster trees generation step:*\n\n")

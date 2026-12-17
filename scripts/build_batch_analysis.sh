@@ -177,9 +177,17 @@ if [[ ! -s "$BATCH_ALIGN_TMP" ]]; then
 fi
 
 if [[ $ALIGN_COUNT -lt 2 ]]; then
-    echo "ERROR: Need at least 2 sequences for batch analysis. Got: $ALIGN_COUNT"
+    echo ""
+    echo "⚠️  WARNING: Skipping batch analysis (only 1 sequence)"
+    echo "================================================"
+    echo ""
+    echo "Batch-level analyses (alignment, phylogenetic tree, SNP distances)"
+    echo "require at least 2 sequences for meaningful comparisons."
+    echo ""
+    echo "Per-sequence analyses (from build_per_seq_trees.sh) are still available."
+    echo ""
     rm -f "$BATCH_ALIGN_TMP"
-    exit 1
+    exit 0
 fi
 
 echo "Batch alignment file ready: $BATCH_ALIGN_TMP"
